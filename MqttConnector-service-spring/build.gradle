@@ -1,0 +1,24 @@
+dependencies {
+    // Non-transitive bundle; Water and Spring are provided by Distribution.
+    implementationInclude project(':MqttConnector-api')
+    implementationInclude project(':MqttConnector-model')
+    implementationInclude project(':MqttConnector-service')
+    implementationInclude 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5'
+}
+
+// The Water workspace plugin merges ClassIndex files into this directory but
+// assumes it already exists. This module has no Java sources, so compileJava is
+// skipped (NO-SOURCE): create the merge target right before the jar is assembled.
+tasks.named('jar') {
+    doFirst {
+        file("${buildDir}/classes/java/main/META-INF/annotations").mkdirs()
+    }
+}
+
+publishing {
+    publications {
+        water(MavenPublication) {
+            from components.java
+        }
+    }
+}
