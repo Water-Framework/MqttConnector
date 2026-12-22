@@ -29,4 +29,19 @@ public interface MqttMessageReceiver extends Service {
      * @param message received message
      */
     void receive(MqttMessage message);
+
+    /**
+     * Connection notification dispatched on a connector worker, never the MQTT callback thread.
+     * Receivers registered on multiple topics are notified once per transition.
+     * With parallel dispatch, consumers must ignore notifications older than their last sequence.
+     * This is a transport signal, not a guarantee that missed messages were replayed.
+     * For multiple connections, register a separate receiver (or a wrapper) per connection:
+     * callbacks and sequence numbers are scoped to that connection, not to the whole connector.
+     *
+     * @param connected whether MQTT is connected; subscriptions are attempted before a true notification
+     * @param sequence increasing transition number for this connection instance, reset after close/reopen
+     */
+    default void onConnectionStateChanged(boolean connected, long sequence) {
+        // Optional: existing message-only receivers remain compatible.
+    }
 }

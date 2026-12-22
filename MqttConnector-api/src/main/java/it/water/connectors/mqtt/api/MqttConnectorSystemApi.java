@@ -16,9 +16,32 @@
 package it.water.connectors.mqtt.api;
 
 import it.water.connectors.mqtt.model.MqttMessage;
+import it.water.connectors.mqtt.model.MqttConnectionConfiguration;
 import it.water.core.api.service.BaseSystemApi;
 
 public interface MqttConnectorSystemApi extends BaseSystemApi {
+
+    /**
+     * Starts an independent connection asynchronously, retrying the first connection in background.
+     * The id must be unique and must not be "default". Reusing an id requires closing it first.
+     * Broker/client-id collisions within this connector are rejected. Client ids must also be unique
+     * across runtime instances. Credentials are supplied by the caller, not persisted by this module.
+     */
+    void openConnection(String connectionId, MqttConnectionConfiguration configuration);
+
+    /** Stops retries, disconnects and removes subscriptions for this named connection only. Idempotent. */
+    void closeConnection(String connectionId);
+
+    void registerMessageReceiver(String connectionId, MqttMessageReceiver receiver, String topic);
+
+    void unregisterMessageReceiver(String connectionId, MqttMessageReceiver receiver, String topic);
+
+    void publish(String connectionId, MqttMessage message);
+
+    void publish(String connectionId, String topic, byte[] payload);
+
+    /** Unknown or closed connections return false. */
+    boolean isConnected(String connectionId);
 
     /**
      * Registers a receiver for a topic filter (MQTT wildcards {@code +} and {@code #} are supported).

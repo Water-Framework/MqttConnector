@@ -1,0 +1,9 @@
+{
+    "generator-water": {
+        "inner-project": true,
+        "project-type": "custom",
+        "projectName": "MqttConnector-service-spring",
+        "projectGroupId": "it.water.connectors.mqtt",
+        "projectVersion": "project.waterVersion"
+    }
+}
